@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Worker App</h2>
+  <a href="home.html">Home</a>
+  <a href="workers.html">Workers</a>
+  <a href="attendance.html">Mark Attendance</a>
+  <a href="reports.html">Reports</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+  <h2>Add Worker</h2>
+</div>
+
+<div class="form-box">
+  <input id="name" placeholder="Name">
+  <input id="phone" placeholder="Phone">
+  <input id="role" placeholder="Role">
+
+  <button onclick="add()">Save</button>
+</div>
+
+</div>
+</div>
+
+<script>
+function add(){
+
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const role = document.getElementById("role").value.trim();
+
+  if(!name || !phone || !role){
+    alert("Fill all fields ❌");
+    return;
+  }
+
+  fetch("http://localhost:3000/add-worker",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      name: name,
+      phone: phone,
+      role: role
+    })
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    window.location.href = "workers.html"; // redirect after add
+  })
+  .catch(() => alert("Error adding worker ❌"));
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+<div class="sidebar">
+  <h2>Worker App</h2>
+  <a href="home.html">Home</a>
+  <a href="workers.html">Workers</a>
+  <a href="attendance.html">Mark Attendance</a>
+  <a href="reports.html">Reports</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+  <h2>Reports</h2>
+</div>
+
+<!-- FILTER -->
+<div style="margin-bottom:20px;">
+  <input type="date" id="filterDate">
+
+  <select id="filterStatus">
+    <option value="">All</option>
+    <option>Present</option>
+    <option>Absent</option>
+    <option>Half-day</option>
+  </select>
+
+  <button onclick="load()">Filter</button>
+</div>
+
+<!-- CHART -->
+<div class="chart-box">
+  <canvas id="chartCanvas"></canvas>
+</div>
+
+<!-- TABLE -->
+<table id="table"></table>
+
+</div>
+</div>
+
+<script>
+
+let chart;
+
+/* LOAD DATA */
+function load(){
+
+  const date = document.getElementById("filterDate").value;
+  const status = document.getElementById("filterStatus").value;
+
+  let params = new URLSearchParams();
+
+  if(date) params.append("date", date);
+  if(status) params.append("status", status);
+
+  fetch("http://localhost:3000/attendance?" + params.toString())
+  .then(res => res.json())
+  .then(data => {
+
+    let p=0,a=0,h=0;
+
+    const table = document.getElementById("table");
+
+    table.innerHTML = `
+      <tr>
+        <th>Name</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    `;
+
+    if(data.length === 0){
+      table.innerHTML += `<tr><td colspan="3">No records</td></tr>`;
+    }
+
+    data.forEach(x => {
+
+      if(x.status==="Present") p++;
+      else if(x.status==="Absent") a++;
+      else h++;
+
+      table.innerHTML += `
+        <tr>
+          <td>${x.name}</td>
+          <td>${x.date}</td>
+          <td>${x.status}</td>
+        </tr>
+      `;
+    });
+
+    if(chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("chartCanvas"),{
+      type:"pie",
+      data:{
+        labels:["Present","Absent","Half-day"],
+        datasets:[{ data:[p,a,h] }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false
+      }
+    });
+
+  })
+  .catch(() => alert("Error loading reports ❌"));
+}
+
+load();
+
+</script>
+
+</body>
+</html>

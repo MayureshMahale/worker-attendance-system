@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+<div class="sidebar">
+<h2>Worker App</h2>
+<a href="home.html">Home</a>
+<a href="workers.html">Workers</a>
+<a href="attendance.html">Mark Attendance</a>
+<a href="reports.html">Reports</a>
+</div>
+
+<div class="main">
+
+<div class="header"><h2>Home</h2></div>
+
+<div class="cards">
+
+<div class="card" onclick="go('attendance.html')">
+<h3>➕ Mark Attendance</h3>
+<p>Record attendance</p>
+</div>
+
+<div class="card" onclick="go('workers.html')">
+<h3>👥 Workers</h3>
+<p>Manage workers</p>
+</div>
+
+<div class="card" onclick="go('reports.html')">
+<h3>📊 Reports</h3>
+<p>View data</p>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+function go(p){ window.location.href=p; }
+</script>
+
+</body>
+</html>

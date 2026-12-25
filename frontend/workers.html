@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Worker App</h2>
+  <a href="home.html">Home</a>
+  <a href="workers.html">Workers</a>
+  <a href="attendance.html">Mark Attendance</a>
+  <a href="reports.html">Reports</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+  <h2>Workers</h2>
+</div>
+
+<button onclick="location='add-worker.html'">Add Worker</button>
+
+<table id="table"></table>
+
+</div>
+</div>
+
+<script>
+function load(){
+
+  fetch("http://localhost:3000/workers")
+  .then(res => res.json())
+  .then(data => {
+
+    const table = document.getElementById("table");
+
+    table.innerHTML = `
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Role</th>
+        <th>Action</th>
+      </tr>
+    `;
+
+    if(data.length === 0){
+      table.innerHTML += `<tr><td colspan="5">No workers found</td></tr>`;
+      return;
+    }
+
+    data.forEach(w => {
+      table.innerHTML += `
+        <tr>
+          <td>${w.worker_id}</td>
+          <td>${w.name}</td>
+          <td>${w.phone}</td>
+          <td>${w.role}</td>
+          <td>
+            <button onclick="del(${w.worker_id})">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+
+  })
+  .catch(() => alert("Error loading workers ❌"));
+}
+
+function del(id){
+  if(!confirm("Delete this worker?")) return;
+
+  fetch(`http://localhost:3000/delete-worker/${id}`,{
+    method:"DELETE"
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+    load();
+  });
+}
+
+load();
+</script>
+
+</body>
+</html>

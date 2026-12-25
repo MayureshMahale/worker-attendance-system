@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+<div class="sidebar">
+  <h2>Worker App</h2>
+  <a href="home.html">Home</a>
+  <a href="workers.html">Workers</a>
+  <a href="attendance.html">Mark Attendance</a>
+  <a href="reports.html">Reports</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+  <h2>Mark Attendance</h2>
+</div>
+
+<div class="form-box">
+
+<select id="worker"></select>
+<input type="date" id="date">
+
+<select id="status">
+  <option value="">Select Status</option>
+  <option>Present</option>
+  <option>Absent</option>
+  <option>Half-day</option>
+</select>
+
+<button onclick="mark()">Submit</button>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+/* LOAD WORKERS */
+fetch("http://localhost:3000/workers")
+.then(res => res.json())
+.then(data => {
+  const select = document.getElementById("worker");
+
+  select.innerHTML = `<option value="">Select Worker</option>`;
+
+  data.forEach(w => {
+    select.innerHTML += `<option value="${w.worker_id}">${w.name}</option>`;
+  });
+});
+
+/* MARK ATTENDANCE */
+function mark(){
+
+  const worker = document.getElementById("worker").value;
+  const date = document.getElementById("date").value;
+  const status = document.getElementById("status").value;
+
+  if(!worker || !date || !status){
+    alert("Fill all fields ❌");
+    return;
+  }
+
+  fetch("http://localhost:3000/attendance",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      worker_id: worker,
+      date: date,
+      status: status
+    })
+  })
+  .then(res => res.text())
+  .then(msg => {
+    alert(msg);
+  })
+  .catch(() => alert("Error ❌"));
+}
+
+</script>
+
+</body>
+</html>
